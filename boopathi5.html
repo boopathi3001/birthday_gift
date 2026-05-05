@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Final Surprise 🎂</title>
+
+<style>
+body {
+    margin: 0;
+    background: #ff99cc;
+    text-align: center;
+    font-family: Arial;
+    overflow: hidden;
+}
+
+h1 { color: white; margin-top: 20px; }
+
+/* Cake */
+.cake {
+    position: relative;
+    margin: auto;
+    width: 220px;
+}
+
+.layer {
+    height: 60px;
+    border-radius: 10px;
+    margin: 5px 0;
+}
+
+.layer1 { background: #ff4da6; }
+.layer2 { background: #ff66b2; }
+.layer3 { background: #ff3385; }
+
+/* Candles */
+.candle {
+    width: 6px;
+    height: 25px;
+    background: white;
+    position: absolute;
+    top: -30px;
+}
+
+.flame {
+    width: 8px;
+    height: 8px;
+    background: orange;
+    border-radius: 50%;
+    position: absolute;
+    top: -8px;
+    left: -1px;
+    animation: flicker 0.2s infinite;
+}
+
+@keyframes flicker {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+
+/* Fireworks */
+.firework {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: white;
+    border-radius: 50%;
+    animation: explode 1s ease-out forwards;
+}
+
+@keyframes explode {
+    to {
+        transform: translate(var(--x), var(--y));
+        opacity: 0;
+    }
+}
+
+/* Popup */
+#popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    display: none;
+    width: 300px;
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    background: white;
+    color: #ff3399;
+    cursor: pointer;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎂 Blow the Candles 💖</h1>
+
+<!-- MUSIC -->
+<audio id="music" loop>
+    <source src="birthday.mp3" type="audio/mpeg">
+</audio>
+
+<!-- CAKE -->
+<div class="cake" id="cake">
+    <div class="layer layer3"></div>
+    <div class="layer layer2"></div>
+    <div class="layer layer1"></div>
+</div>
+
+<button onclick="startMic()">🎤 Blow with Mic</button>
+
+<!-- LOVE LETTER -->
+<div id="popup">
+    <h2>💌 My Love</h2>
+    <p>
+        Happy Birthday My Love ❤️<br>
+        You are my life, my happiness, my everything 💕<br>
+        I promise to always be with you forever 🤝<br><br>
+        I Love You Malasri 💖
+    </p>
+</div>
+
+<script>
+// CREATE 19 CANDLES
+let cake = document.getElementById("cake");
+for (let i = 0; i < 19; i++) {
+    let c = document.createElement("div");
+    c.className = "candle";
+    c.style.left = (10 + i * 10) + "px";
+
+    let flame = document.createElement("div");
+    flame.className = "flame";
+
+    c.appendChild(flame);
+    cake.appendChild(c);
+}
+
+// MIC BLOW DETECTION
+async function startMic() {
+    let stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    let audioCtx = new AudioContext();
+    let mic = audioCtx.createMediaStreamSource(stream);
+    let analyser = audioCtx.createAnalyser();
+    mic.connect(analyser);
+
+    let data = new Uint8Array(analyser.frequencyBinCount);
+
+    function detect() {
+        analyser.getByteFrequencyData(data);
+        let volume = data.reduce((a,b)=>a+b)/data.length;
+
+        if (volume > 60) { // blow detected
+            blowCandles();
+        } else {
+            requestAnimationFrame(detect);
+        }
+    }
+
+    detect();
+
+    document.getElementById("music").play();
+}
+
+// BLOW EFFECT
+function blowCandles() {
+    document.querySelectorAll(".flame").forEach(f => f.style.display = "none");
+
+    startFireworks();
+
+    setTimeout(() => {
+        document.getElementById("popup").style.display = "block";
+    }, 1500);
+}
+
+// FIREWORKS
+function startFireworks() {
+    for (let i = 0; i < 80; i++) {
+        let f = document.createElement("div");
+        f.className = "firework";
+
+        f.style.left = "50%";
+        f.style.top = "50%";
+
+        let x = (Math.random() - 0.5) * 400 + "px";
+        let y = (Math.random() - 0.5) * 400 + "px";
+
+        f.style.setProperty("--x", x);
+        f.style.setProperty("--y", y);
+
+        document.body.appendChild(f);
+
+        setTimeout(() => f.remove(), 1000);
+    }
+}
+</script>
+
+</body>
+</html>
